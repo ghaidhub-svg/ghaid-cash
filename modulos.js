@@ -967,6 +967,7 @@ return {b,venc,pags,pago,falta,st,dias:venc&&venc<hoje?diasEntre(venc,hoje):0};
 function openBanco(){
 if(ASSIST()) return;
 bancoModo='painel';
+{const h=isoHoje();if(refMes===h.slice(0,7)&&+h.slice(8,10)<=7){refMes=shiftMes(refMes,-1);render();toast(`Banco aberto em ${mesLabel(refMes).toLowerCase()}, o mês que acabou de fechar. Use as setinhas para trocar.`)}}
 if(!BANCO){shell('Banco','<div class="bkvazio">Carregando os dados do banco…</div>','<span></span>');$('#drawerRoot .drawer')?.classList.add('wide');carregarBanco()}
 else drawBanco();
 }
@@ -1052,7 +1053,9 @@ function bkUltimoDia(m){const [y,mo]=m.split('-').map(Number);return `${m}-${Str
 function bkPeriodo(){const hoje=isoHoje(),de=refMes+'-01',ate=refMes===hoje.slice(0,7)?hoje:bkUltimoDia(refMes);return {de,ate:ate<de?de:ate}}
 function promptBanco(){
 const {de,ate}=bkPeriodo(), D=dataBR(de), A=dataBR(ate);
-return `Tarefa: ler o extrato da conta corrente Sicredi (conta 0109 91276-8, M. FERNANDES MATOS LTDA) e a cobrança do mesmo período, e me devolver um CSV para o sistema GHAID Cash.
+return `RELATÓRIO DO MÊS: ${mesLabel(refMes).toUpperCase()}
+
+Tarefa: ler o extrato da conta corrente Sicredi (conta 0109 91276-8, M. FERNANDES MATOS LTDA) e a cobrança do mesmo período, e me devolver um CSV para o sistema GHAID Cash.
 
 PERÍODO: de ${D} até ${A}.
 
