@@ -1057,7 +1057,7 @@ return `Tarefa: ler o extrato da conta corrente Sicredi (conta 0109 91276-8, M. 
 PERÍODO: de ${D} até ${A}.
 
 COMO FAZER
-1. Use a aba do Internet Banking Sicredi (ibpj.sicredi.com.br), que já deve estar aberta e logada. Abra uma aba nova para o trabalho e não mexa nas outras abas.
+1. Trabalhe DENTRO da aba do Internet Banking Sicredi (ibpj.sicredi.com.br) que já está aberta e logada. Não abra aba nova: o login do Sicredi vale só para essa aba. Navegue só pelo menu do próprio banco. Se essa aba estiver numa tela de confirmação (excluir, pagar, transferir, alterar), não confirme: saia pelo menu.
 2. Entre em Conta Corrente > Extratos > Extrato. Em "Período do Extrato", informe De ${D} e Até ${A} e clique em Pesquisar.
 3. Leia a tabela do extrato pelo conteúdo da página (colunas Data, Descrição, Documento, Valor, Saldo), não por print de tela. Se a leitura vier cortada, leia em partes de 10 a 15 linhas até cobrir todas.
 4. Para cada crédito do extrato que seja liquidação de boletos (descrição com COBRANCA, LIQUIDACAO, TITULO ou BOLETO), abra o módulo de Cobrança e consulte os títulos liquidados com data de crédito igual à data dessa linha. Para cada boleto, anote: nome do pagador, CPF/CNPJ do pagador, nosso número, seu número (número do documento) e valor pago.
@@ -1067,7 +1067,7 @@ COMO FAZER
 SEGURANÇA
 - Somente leitura. Não clique em pagar, transferir, confirmar, gerar boleto, baixar título, protestar, excluir nem alterar cadastro.
 - Se aparecer pedido de senha, token ou assinatura eletrônica, pare e me avise.
-- Feche a aba que você abriu quando terminar.
+- Não feche a aba do banco. Ao terminar, volte para a página inicial pelo menu.
 
 COMO MONTAR O CSV
 - Uma linha por lançamento do extrato. Ignore a linha de saldo anterior (sem data) e o rodapé "Soma dos lançamentos selecionados".
