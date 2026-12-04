@@ -452,7 +452,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 
 @media (min-width: 900px) {
-  .hero__grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, .85fr); gap: 48px; }
+  .hero__grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, .7fr); gap: 48px; }
+  .hero h1 { font-size: min(5.5rem, 5.1vw); }
   .hero { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; }
   .hero > .wrap { width: 100%; }
 }
