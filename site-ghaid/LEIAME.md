@@ -70,12 +70,31 @@ Opção B, à mão: entre na pasta `dist`, selecione **tudo o que está dentro d
 4. Teste: envie o formulário com seus dados e confira a planilha e o e-mail.
 5. Para usar o domínio próprio, conecte o domínio no painel do Wix.
 
+## Portfólio e carrossel de logos
+
+O portfólio (seção CASES) e o carrossel de logos são montados a partir de `brand/portfolio/`:
+
+- `brand/portfolio/dados.json`: a lista de marcas, com nome, setor, mockups e logos.
+- `brand/portfolio/img/`: os mockups de cada marca.
+- `brand/portfolio/logo/`: os logos com fundo transparente.
+
+Rodar `python3 ferramentas/preparar.py` gera as imagens leves em `dist/assets/portfolio/` e `dist/assets/clientes/`, monta a grade, os filtros e as duas faixas do carrossel, e cria o zip. Só para atualizar o portfólio, rode `python3 ferramentas/portfolio.py`.
+
+Ajustes em `brand/portfolio/ajustes.json`:
+
+- `destaques`: marcas que ganham bloco grande na grade. A primeira da lista abre a grade.
+- `capa_escolhida`: usar outra imagem como capa da marca (0 é a primeira peça).
+
+Os botões de filtro por setor ficam em `GRUPOS`, no começo do `ferramentas/portfolio.py`.
+
+Esses arquivos (a pasta `brand/portfolio/`, as imagens geradas e o zip) não vão para o GitHub, porque o repositório é público. Eles ficam só no computador e no zip que sobe para o Wix. No GitHub, o `index.html` vai com os blocos do portfólio e do carrossel vazios.
+
 ## Trocar fotos, logos e fonte
 
 Coloque os arquivos em `brand/` e rode `python3 ferramentas/preparar.py`:
 
 - **Foto da fundadora**: `brand/fundadora.jpg`. O script recorta em 4:5, converte para WebP e mantém abaixo de 400 KB. Hoje o site mostra um placeholder.
-- **Logos de clientes**: qualquer PNG, JPG, WebP ou SVG em `brand/clientes/`. O nome do arquivo vira o texto alternativo (ex.: `casa-oro.png` vira "Casa Oro"). Prefira logos com fundo transparente: o site deixa todos em off-white com 60% de opacidade. Com a pasta vazia, entram 6 placeholders "LOGO CLIENTE".
+- **Logos de clientes** (só quando não existe `brand/portfolio/`): qualquer PNG, JPG, WebP ou SVG em `brand/clientes/`. O nome do arquivo vira o texto alternativo (ex.: `casa-oro.png` vira "Casa Oro"). Prefira logos com fundo transparente: o site deixa todos em off-white com 60% de opacidade. Com a pasta vazia, entram 6 placeholders "LOGO CLIENTE".
 - **Fonte de títulos**: um arquivo `.woff2`, `.woff`, `.ttf` ou `.otf` em `brand/fonts/`. Sem fonte, os títulos ficam em Montserrat 700.
 - **Logo**: `brand/logo-ghaid-branco.png` (extraído em alta resolução do manual de marca).
 

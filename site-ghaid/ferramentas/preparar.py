@@ -156,6 +156,11 @@ def fundadora():
 
 
 def clientes():
+    # com brand/portfolio/ o carrossel e o portfólio vêm do ferramentas/portfolio.py
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import portfolio
+    if portfolio.main():
+        return
     os.makedirs(CLI, exist_ok=True)
     for f in os.listdir(CLI):
         os.remove(os.path.join(CLI, f))
@@ -180,7 +185,7 @@ def clientes():
                     im = im.resize((round(im.width * 160 / im.height), 160), Image.LANCZOS)
                 novo = f"cliente-{i:02d}.webp"
                 salvar_webp(im, os.path.join(CLI, novo), 300 * KB, 88)
-            itens.append(f'<li><img src="assets/clientes/{novo}" alt="{rotulo}" loading="lazy" decoding="async"></li>')
+            itens.append(f'<li><img src="assets/clientes/{novo}" alt="{rotulo}" loading="lazy" decoding="async"></li>')  # noqa
         print(f"  {len(arquivos)} logos de clientes convertidos")
     else:
         f = fonte(22)
@@ -197,7 +202,11 @@ def clientes():
 
     idx = os.path.join(DIST, "index.html")
     html = open(idx, encoding="utf-8").read()
-    bloco = "<!-- CLIENTES:INICIO -->\n" + "\n".join("          " + x for x in itens) + "\n          <!-- CLIENTES:FIM -->"
+    bloco = ("<!-- CLIENTES:INICIO -->\n"
+             '          <div class="carrossel revela" role="region" aria-label="Logos de clientes" tabindex="0">\n'
+             '            <div class="carrossel__trilho"><ul>\n'
+             + "\n".join("              " + x for x in itens)
+             + "\n            </ul></div>\n          </div>\n          <!-- CLIENTES:FIM -->")
     html = re.sub(r"<!-- CLIENTES:INICIO -->.*?<!-- CLIENTES:FIM -->", lambda m: bloco, html, flags=re.S)
     open(idx, "w", encoding="utf-8").write(html)
 

@@ -94,7 +94,7 @@
       <nav class="nav" aria-label="Principal">
         <ul>
           <li><a href="#servicos">SERVIÇOS</a></li>
-          <li><a href="#cases">CASES</a></li>
+          <li><a href="#portfolio">CASES</a></li>
           <li><a href="#faq">FAQ</a></li>
           <li><a href="#contato">CONTATO</a></li>
         </ul>
@@ -110,7 +110,7 @@
     <nav aria-label="Menu mobile">
       <ul>
         <li><a class="link" href="#servicos"><small>01</small>SERVIÇOS</a></li>
-        <li><a class="link" href="#cases"><small>02</small>CASES</a></li>
+        <li><a class="link" href="#portfolio"><small>02</small>CASES</a></li>
         <li><a class="link" href="#faq"><small>03</small>FAQ</a></li>
         <li><a class="link" href="#contato"><small>04</small>CONTATO</a></li>
       </ul>
@@ -286,20 +286,9 @@
 
         <div class="marcas">
           <h3 class="subtitulo revela">ALGUMAS MARCAS GUIADAS PELA GHAID</h3>
-          <div class="carrossel revela" aria-label="Logos de clientes" role="region" tabindex="0">
-            <div class="carrossel__trilho">
-              <ul>
           <!-- CLIENTES:INICIO -->
-          <li class="ph"><img src="assets/clientes/cliente-01.webp" alt="Logo de cliente (exemplo)" width="320" height="120" loading="lazy" decoding="async"></li>
-          <li class="ph"><img src="assets/clientes/cliente-02.webp" alt="Logo de cliente (exemplo)" width="320" height="120" loading="lazy" decoding="async"></li>
-          <li class="ph"><img src="assets/clientes/cliente-03.webp" alt="Logo de cliente (exemplo)" width="320" height="120" loading="lazy" decoding="async"></li>
-          <li class="ph"><img src="assets/clientes/cliente-04.webp" alt="Logo de cliente (exemplo)" width="320" height="120" loading="lazy" decoding="async"></li>
-          <li class="ph"><img src="assets/clientes/cliente-05.webp" alt="Logo de cliente (exemplo)" width="320" height="120" loading="lazy" decoding="async"></li>
-          <li class="ph"><img src="assets/clientes/cliente-06.webp" alt="Logo de cliente (exemplo)" width="320" height="120" loading="lazy" decoding="async"></li>
+          <!-- gerado por ferramentas/portfolio.py a partir de brand/portfolio/ -->
           <!-- CLIENTES:FIM -->
-              </ul>
-            </div>
-          </div>
         </div>
 
         <div class="depoimentos">
@@ -320,6 +309,15 @@
             <figcaption>Fernanda Pereira</figcaption>
           </figure>
         </div>
+      </div>
+    </section>
+
+    <!-- 6b) PORTFÓLIO -->
+    <section class="secao portfolio" id="portfolio" aria-labelledby="portfolio-titulo">
+      <div class="wrap">
+        <!-- PORTFOLIO:INICIO -->
+        <!-- gerado por ferramentas/portfolio.py a partir de brand/portfolio/ -->
+        <!-- PORTFOLIO:FIM -->
       </div>
     </section>
 
@@ -488,6 +486,35 @@
     </section>
 
   </main>
+
+  <!-- Janela do portfólio -->
+  <dialog class="pf-caixa" id="pf-caixa" aria-labelledby="pf-caixa-nome">
+    <div class="pf-caixa__barras" id="pf-caixa-barras" aria-hidden="true"></div>
+    <div class="pf-caixa__topo">
+      <div class="pf-caixa__titulo">
+        <p class="pf-caixa__setor" id="pf-caixa-setor"></p>
+        <h2 class="pf-caixa__nome" id="pf-caixa-nome"></h2>
+      </div>
+      <p class="pf-caixa__conta" id="pf-caixa-conta" aria-live="polite"></p>
+      <button type="button" class="pf-caixa__btn" id="pf-caixa-fechar" aria-label="Fechar portfólio">
+        <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>
+      </button>
+    </div>
+    <div class="pf-caixa__palco" id="pf-caixa-palco">
+      <img id="pf-caixa-img" alt="" decoding="async">
+      <button type="button" class="pf-caixa__btn pf-caixa__ant" id="pf-caixa-ant" aria-label="Peça anterior">
+        <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M11.5 3L5.5 9l6 6" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>
+      </button>
+      <button type="button" class="pf-caixa__btn pf-caixa__prox" id="pf-caixa-prox" aria-label="Próxima peça">
+        <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M6.5 3l6 6-6 6" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>
+      </button>
+    </div>
+    <div class="pf-caixa__rodape">
+      <p class="pf-caixa__dica">SETAS DO TECLADO PARA NAVEGAR · ESC PARA FECHAR</p>
+      <button type="button" class="pf-caixa__seguinte" id="pf-caixa-seguinte"></button>
+    </div>
+  </dialog>
+
 
   <!-- 10) RODAPÉ -->
   <footer class="rodape">

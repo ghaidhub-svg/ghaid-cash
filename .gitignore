@@ -1,2 +1,8 @@
 site-ghaid/previa.html
 site-ghaid/capturas/
+# Portfólio e logos de clientes: ficam fora do repositório público (vão só no zip do Wix)
+site-ghaid/brand/portfolio/
+site-ghaid/dist/assets/portfolio/
+site-ghaid/dist/assets/clientes/
+site-ghaid/ghaid-site.zip
+__pycache__/
