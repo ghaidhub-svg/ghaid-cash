@@ -854,7 +854,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .marcas-faixa { position: relative; padding-block: 0 clamp(56px, 7vw, 96px); }
 .marcas-faixa .rotulo { margin-bottom: 20px; }
 .marcas-faixa .marcas { margin-top: 0; }
-.marcas-faixa + .portfolio { padding-top: clamp(64px, 8vw, 112px); }
+.marcas-faixa + .portfolio { padding-top: clamp(16px, 2vw, 32px); border-top: 0; }
 .carrossel {
   position: relative;
   overflow: hidden;
