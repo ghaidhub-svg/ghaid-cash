@@ -91,13 +91,13 @@ Esses arquivos (a pasta `brand/portfolio/`, as imagens geradas e o zip) não vã
 
 ## Trabalhe conosco
 
-- Seção no fim do `dist/index.html` (âncora `#trabalhe-conosco`), com link no menu de cima e no rodapé. O código da ficha fica em `dist/js/vagas.js`.
+- Página própria `dist/trabalhe-conosco.html`, que abre em aba nova pelo menu de cima e pelo rodapé. O botão "Voltar para o site" fecha a aba (ou abre a página inicial, se o navegador não deixar fechar). O código da ficha fica em `dist/js/vagas.js`.
 - A ficha usa o mesmo App da Web do formulário de contato (a `APPS_SCRIPT_URL` do topo de `js/main.js`). O `Code.gs` reconhece a candidatura e:
   - grava as respostas na aba **Candidatos** da mesma planilha;
   - salva o currículo (PDF, DOC ou DOCX, até 5 MB) na pasta **GHAID · Currículos** do Google Drive da conta que roda o script;
   - manda um e-mail para `ghaid.curriculos@gmail.com` com os links do portfólio, as respostas e o currículo em anexo. Para trocar o destino, mude `EMAIL_CURRICULOS` no topo do `Code.gs`.
 - Depois de colar o `Code.gs` novo: rode **testarCandidatura** uma vez pelo editor e autorize o acesso ao Google Drive (é uma permissão nova). Em seguida, **Implantar > Gerenciar implantações > editar > Nova versão**, para manter a mesma URL.
-- Na `previa.html` os dois formulários só simulam o envio.
+- Nas prévias (`previa.html` e `previa-vagas.html`, geradas pelo `ferramentas/previa.py`) os formulários só simulam o envio.
 
 ## Trocar fotos, logos e fonte
 

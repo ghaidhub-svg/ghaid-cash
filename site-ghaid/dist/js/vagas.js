@@ -8,6 +8,15 @@
   const form = document.getElementById("form-vaga");
   if (!form) return;
 
+  /* a página abre em aba nova: "voltar" fecha a aba e, se o navegador não deixar, abre o site */
+  const voltar = (e) => {
+    e.preventDefault();
+    const destino = e.currentTarget.getAttribute("href");
+    window.close();
+    setTimeout(() => { location.href = destino; }, 250);
+  };
+  document.querySelectorAll("[data-voltar]").forEach((a) => a.addEventListener("click", voltar));
+
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
   const LIMITE = 5 * 1024 * 1024;
@@ -144,8 +153,10 @@
       '<div class="sucesso" role="status" tabindex="-1">' +
       '<svg class="sucesso__simbolo" viewBox="0 0 3 3" shape-rendering="crispEdges" aria-hidden="true"><path fill="#D6321C" d="M0 0h3v3H2V2H1V1H0zM0 2h1v1H0z"/></svg>' +
       "<p>Candidatura recebida. Se o seu perfil combinar com uma vaga, a GHAID chama você.</p>" +
+      '<a class="btn" href="index.html" data-voltar>VOLTAR PARA O SITE</a>' +
       "</div>";
     const s = $(".sucesso", card);
+    $("[data-voltar]", card).addEventListener("click", voltar);
     s.scrollIntoView({ block: "center" });
     s.focus({ preventScroll: true });
     if (window.dataLayer) window.dataLayer.push({ event: "candidatura_enviada" });

@@ -1533,6 +1533,24 @@ body.pf-aberta { overflow: hidden; }
   .vagas__topo { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
 }
 .vagas .titulo { max-width: 16ch; }
+.voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  margin-bottom: 32px;
+  font-weight: 500;
+  font-size: .75rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--off-80);
+}
+.voltar::before { content: "←"; color: var(--vermelho); font-size: 1rem; letter-spacing: 0; transition: transform .2s var(--ease); }
+.voltar:hover { color: var(--off); }
+.voltar:hover::before { transform: translateX(-4px); }
+.vagas .voltar { display: flex; width: max-content; }
+.sucesso .btn { margin-top: 8px; justify-self: start; }
 .vagas__intro { margin-top: 28px; max-width: 60ch; font-weight: 300; font-size: 1.0625rem; line-height: 1.75; color: var(--off-80); }
 .vagas__lista { margin: 0; }
 .vagas__card { max-width: none; }
