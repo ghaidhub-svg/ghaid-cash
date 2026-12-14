@@ -1719,9 +1719,9 @@ body.pf-aberta { overflow: hidden; }
   .pixels__px i { background: #A8260F; border-color: #A8260F; }
   .pixels__chao::after { opacity: .7; }
   .pixels__px span { opacity: 0; }
-  .carrossel { -webkit-mask-image: none; mask-image: none; }
-  .carrossel__trilho { animation: none !important; width: auto; }
-  .carrossel__trilho ul { flex-wrap: wrap; justify-content: center; }
+  /* sem animação: cada faixa vira uma fileira que a pessoa rola para o lado */
+  .carrossel { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--linha-forte) transparent; }
+  .carrossel__trilho { animation: none !important; }
   .carrossel__trilho ul[aria-hidden="true"] { display: none; }
   .js .pf-item.pf-espera .pf-card { clip-path: none; }
   .pf-card img, .pf-caixa__palco img { transition: none; }
