@@ -6,7 +6,7 @@
  */
 
 var CONFIG = {
-  EMAIL_DESTINO: 'ghaid.comercial@gmail.com',
+  EMAIL_DESTINO: 'ghaidcomercial@gmail.com',
   ABA: 'Leads',
   // Trabalhe conosco
   EMAIL_CURRICULOS: 'ghaid.curriculos@gmail.com',

@@ -23,7 +23,7 @@ O site está pronto na pasta `dist/` e compactado em `ghaid-site.zip`. Falta só
 3. Clique no disquete para salvar.
 4. No menu de funções, escolha **testarEnvio** e clique em **Executar**.
 5. O Google vai pedir autorização: escolha a conta, clique em **Avançado > Acessar (não seguro)** e **Permitir**. É o seu próprio script pedindo acesso à planilha e ao Gmail.
-6. Confira: deve aparecer uma linha de teste na aba Leads e um e-mail "Novo lead do site: Empresa Teste" em ghaid.comercial@gmail.com. Pode apagar a linha de teste.
+6. Confira: deve aparecer uma linha de teste na aba Leads e um e-mail "Novo lead do site: Empresa Teste" em ghaidcomercial@gmail.com. Pode apagar a linha de teste.
 
 ## 3. Implantar como App da Web
 
