@@ -176,9 +176,33 @@
     if (form.elements.website.value) { sucesso(); return; }
 
     const url = typeof APPS_SCRIPT_URL === "string" ? APPS_SCRIPT_URL : "";
+    // sem o Apps Script ligado, a ficha vai por e-mail: a pessoa só anexa o currículo
     if (!url || url.indexOf("COLE_AQUI") === 0) {
-      console.warn("GHAID: defina APPS_SCRIPT_URL no topo de js/main.js");
-      falha.classList.add("ver");
+      const linhas = [
+        ["Nome", "nome"], ["E-mail", "email"], ["WhatsApp", "whatsapp"], ["Cidade", "cidade"],
+        ["Área principal", "area"], ["Nível", "nivel"], ["Situação", "situacao"], ["Começa", "inicio"],
+        ["Pretensão", "pretensao"], ["CNH", "cnh"], ["Experiência", "tempo"], ["Agência", "agencia"],
+        ["Formação", "formacao"], ["Portfólio", "portfolio"], ["Behance", "behance"], ["Instagram", "instagram"],
+        ["LinkedIn", "linkedin"], ["Outro link", "outro_link"], ["Por que a GHAID", "porque"],
+        ["Projeto", "projeto"], ["Marca que admira", "marca_admira"], ["Uso de IA", "uso_ia"], ["Como conheceu", "origem"],
+      ].map(([r, n]) => (texto(n) ? r + ": " + texto(n) : "")).filter(Boolean);
+      [["Outras áreas", "outras_areas"], ["Formato", "formato"], ["Modelo", "modelo"], ["Segmentos", "segmentos"],
+        ["Ferramentas", "ferramentas"], ["Equipamento", "equipamento"]].forEach(([r, n]) => {
+        const v = marcados(n).join(", ");
+        if (v) linhas.push(r + ": " + v);
+      });
+      const assunto = "Candidatura: " + texto("nome") + " · " + texto("area");
+      const corpo = linhas.join("\n") + "\n\n(Anexe o seu currículo a este e-mail antes de enviar.)";
+      const link = "mailto:ghaid.curriculos@gmail.com?subject=" + encodeURIComponent(assunto) + "&body=" + encodeURIComponent(corpo);
+      location.href = link;
+      const card = $("#vaga-card");
+      card.innerHTML =
+        '<div class="sucesso" role="status" tabindex="-1">' +
+        '<svg class="sucesso__simbolo" viewBox="0 0 3 3" shape-rendering="crispEdges" aria-hidden="true"><path fill="#D6321C" d="M0 0h3v3H2V2H1V1H0zM0 2h1v1H0z"/></svg>' +
+        "<p>Falta um passo: abrimos o seu e-mail com a ficha preenchida. Anexe o currículo e envie para ghaid.curriculos@gmail.com.</p>" +
+        '<a class="btn" href="' + link.replace(/"/g, "&quot;") + '">ABRIR O E-MAIL DE NOVO</a>' +
+        "</div>";
+      $(".sucesso", card).focus();
       return;
     }
 

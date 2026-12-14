@@ -497,9 +497,28 @@ const APPS_SCRIPT_URL = "COLE_AQUI_A_URL_DO_APPS_SCRIPT";
       pagina: location.href,
     };
 
+    // sem o Apps Script ligado, o contato segue pelo WhatsApp com os dados já escritos
     if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf("COLE_AQUI") === 0) {
-      console.warn("GHAID: defina APPS_SCRIPT_URL no topo de js/main.js");
-      falha.classList.add("ver");
+      const texto = [
+        "Olá, vim pelo site da GHAID.",
+        "Nome: " + payload.nome,
+        "Empresa: " + payload.empresa + (payload.cargo ? " (" + payload.cargo + ")" : ""),
+        "Cidade: " + payload.cidade,
+        "Faturamento mensal: " + payload.faturamento,
+        "Setor: " + payload.setor,
+        "E-mail: " + payload.email,
+        payload.mensagem ? "Mensagem: " + payload.mensagem : "",
+      ].filter(Boolean).join("\n");
+      window.open("https://wa.me/5551981370293?text=" + encodeURIComponent(texto), "_blank", "noopener");
+      const card = $("#form-card");
+      card.innerHTML =
+        '<div class="sucesso" role="status" tabindex="-1">' +
+        '<svg class="sucesso__simbolo" viewBox="0 0 3 3" shape-rendering="crispEdges" aria-hidden="true"><path fill="#D6321C" d="M0 0h3v3H2V2H1V1H0zM0 2h1v1H0z"/></svg>' +
+        "<p>Abrimos o WhatsApp da GHAID com os seus dados. É só tocar em enviar.</p>" +
+        '<a class="btn" href="https://wa.me/5551981370293?text=' + encodeURIComponent(texto) + '" target="_blank" rel="noopener">ABRIR O WHATSAPP</a>' +
+        "</div>";
+      $(".sucesso", card).focus();
+      if (window.dataLayer) window.dataLayer.push({ event: "lead_whatsapp" });
       return;
     }
 
