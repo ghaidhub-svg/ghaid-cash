@@ -49,10 +49,12 @@ OUTROS = ("outros", "OUTROS SETORES")
 # Ajustes por marca, em brand/portfolio/ajustes.json (fora do repositório):
 #   "destaques": slugs das marcas com bloco grande na grade (a primeira abre a grade)
 #   "capa_escolhida": {"slug": índice da peça usada como capa, começando em 0}
+#   "fora_do_portfolio": slugs que saem da grade (o logo continua no carrossel)
 _aj = os.path.join(FONTE, "ajustes.json")
 AJUSTES = json.load(open(_aj, encoding="utf-8")) if os.path.exists(_aj) else {}
 DESTAQUES = AJUSTES.get("destaques", [])
 CAPA_ESCOLHIDA = AJUSTES.get("capa_escolhida", {})
+FORA = set(AJUSTES.get("fora_do_portfolio", []))
 
 
 def grupo_de(setor):
@@ -97,11 +99,30 @@ def ordenar(marcas):
         for i, m in enumerate(itens):
             chaves.append(((i + 0.5) / n, -n, m["slug"], m))
     seq = [c[3] for c in sorted(chaves, key=lambda c: c[:3])]
-    if DESTAQUES and DESTAQUES[0] in [m["slug"] for m in seq]:
-        primeira = next(m for m in seq if m["slug"] == DESTAQUES[0])
-        seq.remove(primeira)
-        seq.insert(0, primeira)
-    return seq
+    # os destaques abrem a grade, na ordem do ajustes.json
+    topo = [m for d in DESTAQUES for m in seq if m["slug"] == d]
+    return topo + [m for m in seq if m not in topo]
+
+
+def logos_da_marca(m, gerados):
+    saida = []
+    for arq in m["logo_files"]:
+        lg = Image.open(os.path.join(FONTE, "logo", arq)).convert("RGBA")
+        bb = lg.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox()
+        if bb:
+            lg = lg.crop(bb)
+        if lg.height > LOGO_ALTURA:
+            lg = lg.resize((round(lg.width * LOGO_ALTURA / lg.height), LOGO_ALTURA), Image.LANCZOS)
+        if lg.width > 420:
+            lg = lg.resize((420, round(lg.height * 420 / lg.width)), Image.LANCZOS)
+        nome_logo = os.path.splitext(arq)[0] + ".webp"
+        gerados.add(os.path.join(SAI_CLI, nome_logo))
+        webp(lg, os.path.join(SAI_CLI, nome_logo), LOGO_LIMITE, 90)
+        # altura na tela equilibrada pela área: logos largos ficam mais baixos
+        razao = lg.width / lg.height
+        altura = max(30, min(64, round(math.sqrt(48 * 150 / razao))))
+        saida.append((nome_logo, m["nome"], lg.width, lg.height, altura))
+    return saida
 
 
 def main():
@@ -121,10 +142,13 @@ def main():
 
     total = 0
     itens_html, dados_js, logos = [], [], []
-    for k, m in enumerate(marcas):
+    for m in marcas:
         slug = m["slug"]
         destaque = slug in DESTAQUES
+        k = len(dados_js)
         pecas = []
+        if slug in FORA:
+            m["imgs"] = []
         for j, (arq, _, _, _) in enumerate(m["imgs"], 1):
             origem = os.path.join(FONTE, "img", arq)
             nome = f"{slug}-{j}.webp"
@@ -139,6 +163,10 @@ def main():
                     im = im.resize((PECA_LARGURA, round(im.height * PECA_LARGURA / im.width)), Image.LANCZOS)
                 total += webp(im, destino, PECA_LIMITE)
             pecas.append([nome, im.width, im.height])
+
+        if slug in FORA:
+            logos.extend(logos_da_marca(m, gerados))
+            continue
 
         w, h, lim = CAPA_DESTAQUE if destaque else CAPA
         nome_capa = f"{slug}-capa.webp"
@@ -160,22 +188,7 @@ def main():
         )
         dados_js.append({"n": m["nome"], "s": m["setor"], "i": pecas})
 
-        for arq in m["logo_files"]:
-            lg = Image.open(os.path.join(FONTE, "logo", arq)).convert("RGBA")
-            bb = lg.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox()
-            if bb:
-                lg = lg.crop(bb)
-            if lg.height > LOGO_ALTURA:
-                lg = lg.resize((round(lg.width * LOGO_ALTURA / lg.height), LOGO_ALTURA), Image.LANCZOS)
-            if lg.width > 420:
-                lg = lg.resize((420, round(lg.height * 420 / lg.width)), Image.LANCZOS)
-            nome_logo = os.path.splitext(arq)[0] + ".webp"
-            gerados.add(os.path.join(SAI_CLI, nome_logo))
-            total += webp(lg, os.path.join(SAI_CLI, nome_logo), LOGO_LIMITE, 90)
-            # altura na tela equilibrada pela área: logos largos ficam mais baixos
-            razao = lg.width / lg.height
-            altura = max(30, min(64, round(math.sqrt(48 * 150 / razao))))
-            logos.append((nome_logo, m["nome"], lg.width, lg.height, altura))
+        logos.extend(logos_da_marca(m, gerados))
 
     # apaga o que sobrou de rodadas antigas
     for pasta in (SAI_PF, SAI_CLI):
@@ -183,9 +196,10 @@ def main():
             if os.path.join(pasta, f) not in gerados:
                 os.remove(os.path.join(pasta, f))
 
-    n_marcas, n_pecas = len(marcas), sum(len(d["i"]) for d in dados_js)
+    na_grade = [m for m in marcas if m["slug"] not in FORA]
+    n_marcas, n_pecas = len(na_grade), sum(len(d["i"]) for d in dados_js)
     contagem = {}
-    for m in marcas:
+    for m in na_grade:
         contagem[m["grupo"]] = contagem.get(m["grupo"], 0) + 1
     filtros = [f'<button type="button" class="pf-filtro" data-filtro="todos" aria-pressed="true">TODOS <span>{n_marcas}</span></button>']
     for chave, rot, _ in GRUPOS + [(OUTROS[0], OUTROS[1], [])]:
