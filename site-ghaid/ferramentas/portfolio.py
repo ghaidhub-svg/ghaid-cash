@@ -47,14 +47,16 @@ GRUPOS = [
 OUTROS = ("outros", "OUTROS SETORES")
 
 # Ajustes por marca, em brand/portfolio/ajustes.json (fora do repositório):
-#   "destaques": slugs das marcas com bloco grande na grade (a primeira abre a grade)
+#   "destaques": slugs das marcas com bloco grande na grade
 #   "capa_escolhida": {"slug": índice da peça usada como capa, começando em 0}
 #   "fora_do_portfolio": slugs que saem da grade (o logo continua no carrossel)
+#   "topo": slugs que abrem a grade, nessa ordem, no tamanho normal
 _aj = os.path.join(FONTE, "ajustes.json")
 AJUSTES = json.load(open(_aj, encoding="utf-8")) if os.path.exists(_aj) else {}
 DESTAQUES = AJUSTES.get("destaques", [])
 CAPA_ESCOLHIDA = AJUSTES.get("capa_escolhida", {})
 FORA = set(AJUSTES.get("fora_do_portfolio", []))
+TOPO = AJUSTES.get("topo", [])
 
 
 def grupo_de(setor):
@@ -80,8 +82,14 @@ def webp(im, destino, limite, q=82):
     return b.tell()
 
 
-def capa(origem, destino, w, h, limite):
+def abrir_peca(origem):
+    """Abre a peça sem o fio claro que a conversão do PDF deixa nas bordas."""
     im = Image.open(origem).convert("RGB")
+    return im.crop((3, 3, im.width - 3, im.height - 3))
+
+
+def capa(origem, destino, w, h, limite):
+    im = abrir_peca(origem)
     escala = max(w / im.width, h / im.height)
     im = im.resize((math.ceil(im.width * escala), math.ceil(im.height * escala)), Image.LANCZOS)
     x, y = (im.width - w) // 2, (im.height - h) // 2
@@ -99,8 +107,8 @@ def ordenar(marcas):
         for i, m in enumerate(itens):
             chaves.append(((i + 0.5) / n, -n, m["slug"], m))
     seq = [c[3] for c in sorted(chaves, key=lambda c: c[:3])]
-    # os destaques abrem a grade, na ordem do ajustes.json
-    topo = [m for d in DESTAQUES for m in seq if m["slug"] == d]
+    # as marcas do "topo" abrem a grade, na ordem do ajustes.json
+    topo = [m for d in TOPO for m in seq if m["slug"] == d]
     return topo + [m for m in seq if m not in topo]
 
 
@@ -158,7 +166,7 @@ def main():
                 im = Image.open(destino)
                 total += os.path.getsize(destino)
             else:
-                im = Image.open(origem).convert("RGB")
+                im = abrir_peca(origem)
                 if im.width > PECA_LARGURA:
                     im = im.resize((PECA_LARGURA, round(im.height * PECA_LARGURA / im.width)), Image.LANCZOS)
                 total += webp(im, destino, PECA_LIMITE)
