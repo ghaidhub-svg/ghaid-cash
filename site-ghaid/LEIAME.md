@@ -89,6 +89,16 @@ Os botões de filtro por setor ficam em `GRUPOS`, no começo do `ferramentas/por
 
 Esses arquivos (a pasta `brand/portfolio/`, as imagens geradas e o zip) não vão para o GitHub, porque o repositório é público. Eles ficam só no computador e no zip que sobe para o Wix. No GitHub, o `index.html` vai com os blocos do portfólio e do carrossel vazios.
 
+## Trabalhe conosco
+
+- Página `dist/trabalhe-conosco.html`, com o link no rodapé de todas as páginas. O código da ficha fica em `dist/js/vagas.js`.
+- A ficha usa o mesmo App da Web do formulário de contato (a `APPS_SCRIPT_URL` do topo de `js/main.js`). O `Code.gs` reconhece a candidatura e:
+  - grava as respostas na aba **Candidatos** da mesma planilha;
+  - salva o currículo (PDF, DOC ou DOCX, até 5 MB) na pasta **GHAID · Currículos** do Google Drive da conta que roda o script;
+  - manda um e-mail para `ghaid.curriculos@gmail.com` com os links do portfólio, as respostas e o currículo em anexo. Para trocar o destino, mude `EMAIL_CURRICULOS` no topo do `Code.gs`.
+- Depois de colar o `Code.gs` novo: rode **testarCandidatura** uma vez pelo editor e autorize o acesso ao Google Drive (é uma permissão nova). Em seguida, **Implantar > Gerenciar implantações > editar > Nova versão**, para manter a mesma URL.
+- `previa-vagas.html` (gerada pelo `ferramentas/previa.py`) mostra a página com o envio simulado.
+
 ## Trocar fotos, logos e fonte
 
 Coloque os arquivos em `brand/` e rode `python3 ferramentas/preparar.py`:
