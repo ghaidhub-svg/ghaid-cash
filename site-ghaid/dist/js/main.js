@@ -18,6 +18,53 @@ const APPS_SCRIPT_URL = "COLE_AQUI_A_URL_DO_APPS_SCRIPT";
     window.addEventListener("scroll", aoRolar, { passive: true });
   }
 
+  /* ---------- Hero: símbolo em 3D segue o mouse ---------- */
+  const pixels = $(".pixels");
+  const cena = $(".pixels__cena");
+  const hero = $(".hero");
+  const mouseFino = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (pixels && cena && hero && mouseFino && !reduzMovimento) {
+    pixels.classList.add("pixels--mouse");
+    const repouso = { rx: 12, ry: -18 };
+    const alvo = { rx: repouso.rx, ry: repouso.ry, mx: 0, my: 0 };
+    const atual = { rx: repouso.rx, ry: repouso.ry, mx: 0, my: 0 };
+    let quadro = 0;
+    let visivel = true;
+    const desenhar = () => {
+      let parado = true;
+      for (const k of ["rx", "ry", "mx", "my"]) {
+        const d = alvo[k] - atual[k];
+        if (Math.abs(d) > 0.01) parado = false;
+        atual[k] += d * 0.08;
+      }
+      cena.style.setProperty("--rx", atual.rx.toFixed(2) + "deg");
+      cena.style.setProperty("--ry", atual.ry.toFixed(2) + "deg");
+      cena.style.setProperty("--mx", atual.mx.toFixed(1) + "px");
+      cena.style.setProperty("--my", atual.my.toFixed(1) + "px");
+      quadro = parado ? 0 : requestAnimationFrame(desenhar);
+    };
+    const pedir = () => { if (!quadro && visivel) quadro = requestAnimationFrame(desenhar); };
+    hero.addEventListener("pointermove", (e) => {
+      const r = pixels.getBoundingClientRect();
+      // posição do mouse em relação ao centro do símbolo, limitada a -1..1
+      const x = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (window.innerWidth / 2)));
+      const y = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (window.innerHeight / 2)));
+      alvo.ry = repouso.ry + x * 26;
+      alvo.rx = repouso.rx - y * 16;
+      alvo.mx = x * 14;
+      alvo.my = y * 10;
+      pedir();
+    });
+    hero.addEventListener("pointerleave", () => {
+      Object.assign(alvo, { rx: repouso.rx, ry: repouso.ry, mx: 0, my: 0 });
+      pedir();
+    });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((es) => { visivel = es[0].isIntersecting; if (visivel) pedir(); }).observe(hero);
+    }
+    desenhar();
+  }
+
   /* ---------- Menu mobile ---------- */
   const botaoMenu = $(".hamburguer");
   const menu = $("#menu-mobile");
