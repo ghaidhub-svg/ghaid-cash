@@ -93,7 +93,7 @@ Esses arquivos (a pasta `brand/portfolio/`, as imagens geradas e o zip) não vã
 
 Coloque os arquivos em `brand/` e rode `python3 ferramentas/preparar.py`:
 
-- **Foto da fundadora**: `brand/fundadora.jpg`. O script recorta em 4:5, converte para WebP e mantém abaixo de 400 KB. Hoje o site mostra um placeholder.
+- **Foto da fundadora**: `brand/fundadora.jpg`. O script recorta em 4:5, converte para WebP e mantém abaixo de 400 KB. Fica fora do GitHub (.gitignore); o preparar.py gera a versão do site em dist/assets/img/fundadora.webp (no GitHub fica só o placeholder).
 - **Logos de clientes** (só quando não existe `brand/portfolio/`): qualquer PNG, JPG, WebP ou SVG em `brand/clientes/`. O nome do arquivo vira o texto alternativo (ex.: `casa-oro.png` vira "Casa Oro"). Prefira logos com fundo transparente: o site deixa todos em off-white com 60% de opacidade. Com a pasta vazia, entram 6 placeholders "LOGO CLIENTE".
 - **Fonte de títulos**: um arquivo `.woff2`, `.woff`, `.ttf` ou `.otf` em `brand/fonts/`. Sem fonte, os títulos ficam em Montserrat 700.
 - **Logo**: `brand/logo-ghaid-branco.png` (extraído em alta resolução do manual de marca).
