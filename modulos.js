@@ -701,17 +701,19 @@ oferecerDesfazer(`${g.cliente} desagrupado`,antes);
 }catch(e){handleWriteErr(e)}
 };
 }
+const OLHO='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
 function openAcessos(){
 const draw=lista=>{
 shell('Acessos',`<p class="sub" style="margin:0;font-size:13px">A <strong>dona</strong> vê e edita tudo. A <strong>assistente</strong> vê e edita só os dados de cadastro, vê o Tipo e lança adicionais sem valor. Ela não vê valores, observações nem status do boleto.</p>
-<div class="imp">${(lista||[]).map(u=>`<div class="imp-row"><span class="nm">${esc(u.usuario)}</span><span class="tag">${u.papel==='dona'?'dona':'assistente'}</span>${u.papel==='dona'?'':`${u.temSenha?`<button class="btn" type="button" data-veru="${esc(u.usuario)}" style="height:32px">Ver senha</button>`:''}<button class="btn danger" type="button" data-rmu="${esc(u.usuario)}" style="height:32px">Remover</button>`}</div>`).join('')||'<div class="sub">Carregando…</div>'}</div>
+<div class="imp">${(lista||[]).map(u=>`<div class="imp-row"><span class="nm">${esc(u.usuario)}</span><span class="tag">${u.papel==='dona'?'dona':'assistente'}</span>${u.papel==='dona'?'':`<button class="btn" type="button" data-veru="${esc(u.usuario)}" data-tem="${u.temSenha?1:0}" title="Ver senha" aria-label="Ver senha de ${esc(u.usuario)}" style="height:32px">${OLHO}</button><button class="btn danger" type="button" data-rmu="${esc(u.usuario)}" style="height:32px">Remover</button>`}</div>`).join('')||'<div class="sub">Carregando…</div>'}</div>
 <div class="sec">Criar acesso ou trocar senha</div>
 <div class="field"><label for="acU">Usuário</label><input id="acU" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="login"></div>
-<div class="field"><label for="acP">Senha (mínimo 6 caracteres)</label><input id="acP" type="password" autocomplete="new-password"></div>
+<div class="field"><label for="acP">Senha (mínimo 6 caracteres)</label><div style="display:flex;gap:8px"><input id="acP" type="password" autocomplete="new-password" style="flex:1;min-width:0"><button class="btn" id="acOlho" type="button" title="Mostrar o que estou digitando" aria-label="Mostrar o que estou digitando">${OLHO}</button></div></div>
 <div class="field"><label for="acP2">Confirmar senha</label><input id="acP2" type="password" autocomplete="new-password"></div>
-<p class="sub" style="margin:0;font-size:12px">Usuário novo entra como assistente. Usar um usuário que já existe troca a senha dele e encerra as sessões abertas. Só a dona vê as senhas das assistentes. Se não aparecer Ver senha, salve a senha da pessoa de novo.</p>`,
+<p class="sub" style="margin:0;font-size:12px">Usuário novo entra como assistente. Usar um usuário que já existe troca a senha dele e encerra as sessões abertas. Só a dona vê as senhas das assistentes: clique no olho ao lado do nome.</p>`,
 `<span></span><div style="display:flex;gap:8px"><button class="btn" id="acClose" type="button">Fechar</button><button class="btn primary" id="acSave" type="button">Salvar acesso</button></div>`);
 $('#acClose').onclick=closeDrawer;
+$('#acOlho').onclick=()=>{const t=$('#acP').type==='password'?'text':'password';$('#acP').type=t;$('#acP2').type=t};
 $('#acSave').onclick=async()=>{
 const u=$('#acU').value.trim(), p=$('#acP').value.trim();
 if(u.length<2){toast('Digite o usuário.');return}
@@ -721,7 +723,8 @@ $('#acSave').disabled=true;
 try{const l=await GA('salvarAcesso',u,p);toast('Acesso salvo');draw(l)}catch(e){$('#acSave').disabled=false;e.code?handleWriteErr(e):toast(e.message)}
 };
 document.querySelectorAll('[data-veru]').forEach(b=>b.onclick=async()=>{
-if(b.dataset.aberta==='1'){b.dataset.aberta='';b.textContent='Ver senha';return}
+if(b.dataset.tem!=='1'){$('#acU').value=b.dataset.veru;$('#acP').focus();toast('Esta senha é antiga e não dá para ver. Digite e salve a senha uma vez, depois ela aparece no olho.');return}
+if(b.dataset.aberta==='1'){b.dataset.aberta='';b.innerHTML=OLHO;b.title='Ver senha';return}
 b.disabled=true;
 try{const s=await GA('verSenha',b.dataset.veru);b.textContent=s;b.title='Clique para esconder';b.dataset.aberta='1'}
 catch(e){e.code==='login'?handleWriteErr(e):toast(String(e.message||e).replace('Error: ',''))}
