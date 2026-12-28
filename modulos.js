@@ -704,22 +704,29 @@ oferecerDesfazer(`${g.cliente} desagrupado`,antes);
 function openAcessos(){
 const draw=lista=>{
 shell('Acessos',`<p class="sub" style="margin:0;font-size:13px">A <strong>dona</strong> vê e edita tudo. A <strong>assistente</strong> vê e edita só os dados de cadastro, vê o Tipo e lança adicionais sem valor. Ela não vê valores, observações nem status do boleto.</p>
-<div class="imp">${(lista||[]).map(u=>`<div class="imp-row"><span class="nm">${esc(u.usuario)}</span><span class="tag">${u.papel==='dona'?'dona':'assistente'}</span>${u.papel==='dona'?'':`<button class="btn danger" type="button" data-rmu="${esc(u.usuario)}" style="height:32px">Remover</button>`}</div>`).join('')||'<div class="sub">Carregando…</div>'}</div>
+<div class="imp">${(lista||[]).map(u=>`<div class="imp-row"><span class="nm">${esc(u.usuario)}</span><span class="tag">${u.papel==='dona'?'dona':'assistente'}</span>${u.papel==='dona'?'':`${u.temSenha?`<button class="btn" type="button" data-veru="${esc(u.usuario)}" style="height:32px">Ver senha</button>`:''}<button class="btn danger" type="button" data-rmu="${esc(u.usuario)}" style="height:32px">Remover</button>`}</div>`).join('')||'<div class="sub">Carregando…</div>'}</div>
 <div class="sec">Criar acesso ou trocar senha</div>
 <div class="field"><label for="acU">Usuário</label><input id="acU" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="login"></div>
 <div class="field"><label for="acP">Senha (mínimo 6 caracteres)</label><input id="acP" type="password" autocomplete="new-password"></div>
 <div class="field"><label for="acP2">Confirmar senha</label><input id="acP2" type="password" autocomplete="new-password"></div>
-<p class="sub" style="margin:0;font-size:12px">Usuário novo entra como assistente. Usar um usuário que já existe troca a senha dele e encerra as sessões abertas.</p>`,
+<p class="sub" style="margin:0;font-size:12px">Usuário novo entra como assistente. Usar um usuário que já existe troca a senha dele e encerra as sessões abertas. Só a dona vê as senhas das assistentes. Se não aparecer Ver senha, salve a senha da pessoa de novo.</p>`,
 `<span></span><div style="display:flex;gap:8px"><button class="btn" id="acClose" type="button">Fechar</button><button class="btn primary" id="acSave" type="button">Salvar acesso</button></div>`);
 $('#acClose').onclick=closeDrawer;
 $('#acSave').onclick=async()=>{
-const u=$('#acU').value.trim(), p=$('#acP').value;
+const u=$('#acU').value.trim(), p=$('#acP').value.trim();
 if(u.length<2){toast('Digite o usuário.');return}
 if(p.length<6){toast('A senha precisa ter pelo menos 6 caracteres.');return}
-if(p!==$('#acP2').value){toast('As duas senhas não são iguais.');return}
+if(p!==$('#acP2').value.trim()){toast('As duas senhas não são iguais.');return}
 $('#acSave').disabled=true;
 try{const l=await GA('salvarAcesso',u,p);toast('Acesso salvo');draw(l)}catch(e){$('#acSave').disabled=false;e.code?handleWriteErr(e):toast(e.message)}
 };
+document.querySelectorAll('[data-veru]').forEach(b=>b.onclick=async()=>{
+if(b.dataset.aberta==='1'){b.dataset.aberta='';b.textContent='Ver senha';return}
+b.disabled=true;
+try{const s=await GA('verSenha',b.dataset.veru);b.textContent=s;b.title='Clique para esconder';b.dataset.aberta='1'}
+catch(e){e.code==='login'?handleWriteErr(e):toast(String(e.message||e).replace('Error: ',''))}
+b.disabled=false;
+});
 document.querySelectorAll('[data-rmu]').forEach(b=>b.onclick=async()=>{
 if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Confirmar';b.classList.add('armed');setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent='Remover';b.classList.remove('armed')}},4000);return}
 try{const l=await GA('removerAcesso',b.dataset.rmu);toast('Acesso removido');draw(l)}catch(e){handleWriteErr(e)}

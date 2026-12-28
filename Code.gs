@@ -260,7 +260,10 @@ function entrar(usuario, senha) {
   var falhas = Number(cache.get(chave) || 0);
   if (falhas >= 5) throw new Error('Muitas tentativas. Espere 5 minutos.');
   var rec = usuarios_()[usuario];
-  if (!rec || hash_(senha, rec.salt) !== rec.hash) {
+  // Espaço copiado junto (WhatsApp, por exemplo) não invalida a senha.
+  var digitada = String(senha || ''), limpa = digitada.trim();
+  var confere = !!rec && (hash_(digitada, rec.salt) === rec.hash || (limpa !== digitada && hash_(limpa, rec.salt) === rec.hash));
+  if (!confere) {
     cache.put(chave, String(falhas + 1), 300);
     Utilities.sleep(600);
     throw new Error('Usuário ou senha incorretos.');
@@ -277,7 +280,15 @@ function sair(token) {
 function listarAcessos(token) {
   dona_(token);
   var u = usuarios_();
-  return Object.keys(u).map(function (k) { return { usuario: k, papel: u[k].papel }; });
+  return Object.keys(u).map(function (k) { return { usuario: k, papel: u[k].papel, temSenha: u[k].papel !== 'dona' && !!u[k].senha }; });
+}
+
+// Só a dona vê, e só a senha de assistente. A senha da dona nunca é guardada legível.
+function verSenha(token, usuario) {
+  dona_(token);
+  var rec = usuarios_()[normUser_(usuario)];
+  if (!rec || rec.papel === 'dona' || !rec.senha) throw new Error('Senha não disponível. Salve a senha dessa pessoa de novo.');
+  return rec.senha;
 }
 
 // A dona cria ou troca a senha de uma assistente, ou troca a própria senha.
@@ -285,11 +296,13 @@ function salvarAcesso(token, usuario, senha) {
   var s = dona_(token);
   usuario = normUser_(usuario);
   if (usuario.length < 2) throw new Error('Digite um nome de usuário.');
+  senha = String(senha || '').trim();
   validarSenha_(senha);
   var u = usuarios_();
   if (u[usuario] && u[usuario].papel === 'dona' && usuario !== s.usuario) throw new Error('Esse usuário já existe.');
   var papel = u[usuario] ? u[usuario].papel : 'assistente', salt = Utilities.getUuid();
   u[usuario] = { papel: papel, salt: salt, hash: hash_(senha, salt), criadoEm: new Date().toISOString() };
+  if (papel !== 'dona') u[usuario].senha = senha;
   gravarUsuarios_(u);
   encerrarSessoes_(usuario, usuario === s.usuario ? token : null);
   return listarAcessos(token);
