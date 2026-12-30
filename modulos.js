@@ -15,7 +15,7 @@ draw(); toast('Desfeito');
 const draw=()=>{
 const body=`<div class="sec">${esc(mesLabel(refMes))}</div>
 <div class="ithead c4"><span>O que foi feito</span><span style="text-align:right">Valor final</span><span></span><span></span></div>
-<div class="itlist">${items.map((i,n)=>`<div class="itrow c4" data-n="${n}"><input id="it-d-${n}" class="d" placeholder="Ex.: Folder, vídeo extra, dronagem" value="${esc(i.desc||'')}" aria-label="Descrição do item ${n+1}"><input id="it-v-${n}" class="v" inputmode="decimal" ${(st=>st?`disabled placeholder="${{cortesia:'Cortesia',contrato:'Contrato',pago:'Já pago'}[st]}" value=""`:`placeholder="0,00" value="${isNum(i.valor)?i.valor.toFixed(2).replace('.',','):''}"`)(sitDe(i))} aria-label="Valor do item ${n+1}"><select class="sit" id="it-s-${n}" data-prev="${sitDe(i)}" aria-label="Situação do item ${n+1}" title="Cortesia, no contrato e já pago (pago em outro mês) ficam registrados e não somam no valor">${SITUACOES.map(([k,l])=>`<option value="${k}"${sitDe(i)===k?' selected':''}>${l}</option>`).join('')}</select><button class="mini" type="button" data-rm="${n}" aria-label="Remover item ${n+1}">×</button></div>`).join('')}</div>
+<div class="itlist">${items.map((i,n)=>`<div class="itrow c4" data-n="${n}"><input id="it-d-${n}" class="d" placeholder="Ex.: Folder, vídeo extra, dronagem" value="${esc(i.desc||'')}" aria-label="Descrição do item ${n+1}"><input id="it-v-${n}" class="v" inputmode="decimal" ${(st=>st==='cortesia'?`placeholder="Valor" title="Valor que seria cobrado. Aparece na mensagem e não soma." value="${isNum(i.valor)&&i.valor>0?i.valor.toFixed(2).replace('.',','):''}"`:st?`disabled placeholder="${{contrato:'Contrato',pago:'Já pago'}[st]}" value=""`:`placeholder="0,00" value="${isNum(i.valor)?i.valor.toFixed(2).replace('.',','):''}"`)(sitDe(i))} aria-label="Valor do item ${n+1}"><select class="sit" id="it-s-${n}" data-prev="${sitDe(i)}" aria-label="Situação do item ${n+1}" title="Cortesia, no contrato e já pago (pago em outro mês) ficam registrados e não somam no valor">${SITUACOES.map(([k,l])=>`<option value="${k}"${sitDe(i)===k?' selected':''}>${l}</option>`).join('')}</select><button class="mini" type="button" data-rm="${n}" aria-label="Remover item ${n+1}">×</button></div>`).join('')}</div>
 <div><button class="btn" type="button" id="itAdd">+ Adicionar item</button></div>
 <div class="itsum" id="itSum"></div>
 <div class="sec">Texto para o e-mail do boleto</div>
@@ -25,12 +25,12 @@ redes=false; drawerUndo=desfazerItens; $('#itUndo').onclick=desfazerItens;
 const sync=()=>{
 document.querySelectorAll('.itrow').forEach(row=>{const n=+row.dataset.n;if(!items[n])return;items[n].desc=row.querySelector('.d').value.trim();
 const sel=row.querySelector('.sit');items[n].sit=sel?sel.value:'';delete items[n].cortesia;
-if(items[n].sit) return; // com situação o valor fica travado e não conta
+if(items[n].sit&&items[n].sit!=='cortesia') return; // no contrato e já pago: valor travado; cortesia tem valor, mas não soma
 const v=parseMoney(row.querySelector('.v').value);items[n].valor=(v===null||isNaN(v))?null:v});
 const clean=items.filter(i=>i.desc||isNum(i.valor));
 const plano=!semCobranca(r)&&!ehEsporadico(r)?planoValor(r):0, sum=clean.reduce((s,i)=>s+(contaNoValor(i)?i.valor:0),0);
 const nSit=k=>clean.filter(i=>sitDe(i)===k).length, nCort=clean.filter(i=>sitDe(i)).length;
-$('#itSum').innerHTML=`<div><span>Plano mensal</span><span>${brl.format(plano)}</span></div><div><span>Adicionais (${clean.length-nCort})</span><span>${brl.format(sum)}</span></div>${[['cortesia','Cortesias'],['contrato','No contrato'],['pago','Já pagos']].filter(([k])=>nSit(k)).map(([k,l])=>`<div><span>${l} (${nSit(k)})</span><span>não soma</span></div>`).join('')}<div class="tt"><span>Total do mês</span><span>${brl.format(plano+sum)}</span></div>`;
+$('#itSum').innerHTML=`<div><span>Plano mensal</span><span>${brl.format(plano)}</span></div><div><span>Adicionais (${clean.length-nCort})</span><span>${brl.format(sum)}</span></div>${[['cortesia','Cortesias'],['contrato','No contrato'],['pago','Já pagos']].filter(([k])=>nSit(k)).map(([k,l])=>`<div><span>${l} (${nSit(k)})</span><span>${(v=>v>0?`${brl.format(v)} · `:'')(k==='cortesia'?clean.filter(i=>sitDe(i)===k&&isNum(i.valor)).reduce((s,i)=>s+i.valor,0):0)}não soma</span></div>`).join('')}<div class="tt"><span>Total do mês</span><span>${brl.format(plano+sum)}</span></div>`;
 $('#itMail').value=emailText(r,clean);
 return clean;
 };
@@ -40,7 +40,7 @@ lista.addEventListener('input',sync);
 lista.addEventListener('change',e=>{const sel=e.target.closest('.sit');if(!sel)return;
 const n=+sel.closest('.itrow').dataset.n, ant=JSON.stringify(items.map((x,i)=>i===n?{...x,sit:sel.dataset.prev||''}:x));
 hist.push(ant); antesFoco=null; sync(); draw();
-document.getElementById((sel.value===''?'it-v-':'it-s-')+n)?.focus()});
+document.getElementById((sel.value===''||sel.value==='cortesia'?'it-v-':'it-s-')+n)?.focus()});
 lista.addEventListener('focusin',()=>{if(redes)return;sync();antesFoco=estado()});
 lista.addEventListener('focusout',()=>{if(redes)return;sync();if(antesFoco!==null&&estado()!==antesFoco)hist.push(antesFoco);antesFoco=null});
 document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{sync();hist.push(estado());items.splice(+b.dataset.rm,1);if(!items.length)items.push({id:randHex(6),mes:refMes,desc:'',valor:null});draw()});
@@ -52,7 +52,7 @@ try{navigator.clipboard.writeText(t).then(()=>toast('Texto copiado'),fb)}catch(e
 $('#itSave').onclick=async()=>{
 if(!canWrite){toast('Você só tem acesso de leitura.');return}
 for(const row of document.querySelectorAll('.itrow')){const raw=row.querySelector('.v').value;if(raw.trim()&&isNaN(parseMoney(raw))){toast(`“${raw}” não é um valor válido. Use algo como 150,00.`);row.querySelector('.v').focus();return}}
-const clean=sync().map(i=>{const st=sitDe(i);return {id:i.id||randHex(6),mes:refMes,desc:i.desc,valor:st?0:(isNum(i.valor)?i.valor:null),sit:st,cortesia:st==='cortesia'}});
+const clean=sync().map(i=>{const st=sitDe(i);return {id:i.id||randHex(6),mes:refMes,desc:i.desc,valor:st==='cortesia'?(isNum(i.valor)?i.valor:0):st?0:(isNum(i.valor)?i.valor:null),sit:st,cortesia:st==='cortesia'}});
 const others=(Array.isArray(r.adicionaisItens)?r.adicionaisItens:[]).filter(i=>i&&i.mes!==refMes);
 $('#itSave').disabled=true;
 const antes=copia(r);
@@ -208,7 +208,7 @@ if(ehGrupo(r)){const cs=contasDe(r).map(c=>c.cliente).filter(Boolean);if(cs.leng
 if(!ehEsporadico(r)) L.push(`Plano mensal: ${brl.format(planoValor(r))}`);
 const limpaDesc=d=>{let t=String(d||'Item');const a=t.indexOf('(');if(a>=0){const lo=t.slice(a+1).toLowerCase();if(['verificar','ver se','conferir','confirmar'].some(w=>lo.startsWith(w))){const b=t.indexOf(')',a);t=t.slice(0,a)+(b>=0?t.slice(b+1):'')}}t=t.trim();while(t.endsWith(':'))t=t.slice(0,-1).trim();return t||'Item'};
 const itC=it.filter(i=>sitDe(i)||(isNum(i.valor)&&i.valor>0));
-if(itC.length){L.push(ehEsporadico(r)?'Serviços do mês:':'Adicionais do mês:');itC.forEach(i=>{const st=sitDe(i);L.push(`• ${limpaDesc(i.desc)}: ${st?SIT_TEXTO[st]:brl.format(i.valor)}`)})}
+if(itC.length){L.push(ehEsporadico(r)?'Serviços do mês:':'Adicionais do mês:');itC.forEach(i=>{const st=sitDe(i);L.push(`• ${limpaDesc(i.desc)}: ${st?sitTexto(i):brl.format(i.valor)}`)})}
 const nf=notaDoMes(r);
 if(nf){L.push(`Nota fiscal${nf.num?` nº ${nf.num}`:''}: ${brl.format(nf.bruto)}`);if(nf.iss>0)L.push(`ISS retido por vocês: − ${brl.format(nf.iss)}`);if(boletoPelaNota(r,nf)!==nf.liquido)L.push(`Permuta: − ${brl.format(permutaNoMes(r))}`)}
 L.push(`${nf?'Total do boleto':'Total'}: ${brl.format(b.total)}`);
@@ -522,7 +522,7 @@ return `<div class="bol${!b.gerar?' off':b.faltas.length?' falta':''}" data-id="
 <div class="bolsub">${emailsDe(b).length?esc(emailsDe(b).join(', ')):`<span class="bolsememail">${ehIsento(b.r.email)?'e-mail: Isento (não é e-mail)':'sem e-mail'}</span>`} · ${whatsDe(b)?`WhatsApp ${esc(whatsDe(b))}`:'<span class="bolsememail">sem WhatsApp</span>'}</div>
 ${canalDe(b)?`<div class="bolok">Sai por: ${CANAL_TXT[canalDe(b)]}${emailsDe(b).length>1&&canalDe(b)!=='whats'?` (${emailsDe(b).length} e-mails)`:''}</div>`:`<div class="bolconf"><span>Sem e-mail e sem WhatsApp: esta cobrança não vai ser enviada. Preencha o contato na ficha.</span><button class="mini" type="button" data-contato title="Abrir a ficha para preencher o contato">Preencher contato</button></div>`}
 ${b.partes.map((x,i)=>`<div class="bolparte"><span>${b.partes.length>1?`Boleto ${i+1} de ${b.partes.length}${x.rotulo?` · ${esc(x.rotulo)}`:''}`:`Boleto único${x.rotulo?` · ${esc(x.rotulo)}`:''}`} · venc. ${x.venc?dataBR(x.venc):'sem data'}${!b.div&&x.venc?' <span class="bolorig">(Dia de vencimento)</span>':''}</span><span>${isNum(x.valor)?brl.format(x.valor):''}</span></div>`).join('')}
-${(it=>it.length?`<div class="bolitens"><span class="bolitt">${ehEsporadico(r)?'Serviços do mês':'Adicionais do mês'}</span>${it.map(i=>{const st=sitDe(i);return `<div><span>${esc(i.desc||'Item')}</span><span>${st?SIT_TEXTO[st]:isNum(i.valor)?brl.format(i.valor):'sem preço'}</span></div>`}).join('')}</div>`:'')(itemsOf(r))}
+${(it=>it.length?`<div class="bolitens"><span class="bolitt">${ehEsporadico(r)?'Serviços do mês':'Adicionais do mês'}</span>${it.map(i=>{const st=sitDe(i);return `<div><span>${esc(i.desc||'Item')}</span><span>${st?sitTexto(i):isNum(i.valor)?brl.format(i.valor):'sem preço'}</span></div>`}).join('')}</div>`:'')(itemsOf(r))}
 ${conferirBoleto(b).map(c=>`<div class="bolconf"><span>${esc(c.txt)}</span><button class="mini" type="button" data-conf="${c.acao}" title="Marcar como conferido" aria-label="Marcar como conferido">Conferido</button></div>`).join('')}
 <label class="boldiv bolok"><input type="checkbox" data-incluir${b.incluir?' checked':''}> OK para disparar</label>
 ${b.faltas.length&&(b.gerar||b.faltas.includes('adicional sem preço'))?`<div class="bolfalta">Falta: ${esc(b.faltas.join(', '))}</div>`:''}

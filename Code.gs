@@ -100,9 +100,9 @@ function listar_() {
   a.rows.forEach(function (r) {
     if (!r[0]) return;
     var k = String(r[1]);
-    // situação do item: "cortesia", "contrato" ou "pago" (com valor opcional, ex.: "pago 150"); fica registrado e não soma
+    // situação do item: "cortesia", "contrato" ou "pago" (cortesia e pago com valor opcional, ex.: "cortesia 150"); fica registrado e não soma
     var vv = String(r[5]).trim(), sm = /^(cortesia|contrato|pago)(?:\s+(.+))?$/i.exec(vv), sit = sm ? sm[1].toLowerCase() : '';
-    var valor = sm ? (sit === 'pago' && sm[2] ? (Number(sm[2].replace(',', '.')) || 0) : 0) : (vv === '' ? null : (Number(vv.replace(',', '.')) || 0));
+    var valor = sm ? (sit !== 'contrato' && sm[2] ? (Number(sm[2].replace(',', '.')) || 0) : 0) : (vv === '' ? null : (Number(vv.replace(',', '.')) || 0));
     (itens[k] = itens[k] || []).push({ id: String(r[0]), mes: String(r[3]), desc: String(r[4]), valor: valor, sit: sit, cortesia: sit === 'cortesia' });
   });
   return c.rows.filter(function (r) { return r[0] !== ''; }).map(function (r) {
@@ -150,8 +150,8 @@ function salvarItens_(id, nome, itens) {
   if (!itens.length) return;
   var linhas = itens.map(function (x) {
     var sit = String(x.sit || (x.cortesia ? 'cortesia' : '')).toLowerCase();
-    var v = (sit === 'cortesia' || sit === 'contrato') ? sit
-      : sit === 'pago' ? ('pago' + (typeof x.valor === 'number' && x.valor > 0 ? ' ' + x.valor : ''))
+    var v = sit === 'contrato' ? sit
+      : (sit === 'cortesia' || sit === 'pago') ? (sit + (typeof x.valor === 'number' && x.valor > 0 ? ' ' + x.valor : ''))
       : ((x.valor === null || x.valor === undefined || x.valor === '') ? '' : String(x.valor));
     return [x.id || Utilities.getUuid().slice(0, 8), id, nome || '', x.mes, x.desc || '', v];
   });

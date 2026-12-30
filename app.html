@@ -573,6 +573,8 @@ function itemsOf(r,m=refMes){return Array.isArray(r.adicionaisItens)?r.adicionai
 const SITUACOES=[['','Cobrar'],['cortesia','Cortesia'],['contrato','No contrato'],['pago','Já pago']];
 const SIT_TEXTO={cortesia:'cortesia',contrato:'incluso no contrato',pago:'já pago'};
 const sitDe=i=>{const v=String(i&&i.sit||'').toLowerCase();return SIT_TEXTO[v]?v:(i&&i.cortesia?'cortesia':'')};
+// cortesia mostra o valor que teria, mas nunca soma
+const sitTexto=i=>{const s=sitDe(i);return s==='cortesia'&&isNum(i.valor)&&i.valor>0?`${brl.format(i.valor)} (cortesia)`:SIT_TEXTO[s]};
 const contaNoValor=i=>!sitDe(i)&&isNum(i.valor);
 const CALC={
 adicionais:r=>{const it=itemsOf(r);return it.length?it.reduce((s,i)=>s+(contaNoValor(i)?i.valor:0),0):null},
@@ -836,7 +838,7 @@ if(c.type==='calc'){const v=CALC[c.key](r);if(c.key==='diferenca'&&v!=null&&Math
 if(c.items&&ASSIST()){const it=itemsOf(r);return `<td class="${cls} items" data-k="${c.key}"><div class="c${it.length?'':' empty'}" title="${esc(it.map(i=>i.desc).join(' · ')||'Clique para lançar adicionais')}">${it.length?`${it.length} ${it.length>1?'itens':'item'}`:'+ adicionar'}</div></td>`}
 if(c.items){const it=itemsOf(r);
 const semP=it.filter(i=>!sitDe(i)&&!isNum(i.valor)).length, visto=it.length>0&&!semP;
-return `<td class="${cls} items" data-k="${c.key}"><div class="c${it.length?'':' empty'}${visto?' visto':''}${semP?' sempreco':''}" title="${esc(it.map(i=>i.desc+': '+(sitDe(i)?SIT_TEXTO[sitDe(i)]:isNum(i.valor)?brl.format(i.valor):'sem preço')).join(' · ')||'Clique para lançar adicionais')}">${it.length?esc(txt)+`<span class="cnt">${it.length} ${it.length>1?'itens':'item'}${semP?` · ${semP} sem preço`:''}</span>`:'+ adicionar'}</div></td>`}
+return `<td class="${cls} items" data-k="${c.key}"><div class="c${it.length?'':' empty'}${visto?' visto':''}${semP?' sempreco':''}" title="${esc(it.map(i=>i.desc+': '+(sitDe(i)?sitTexto(i):isNum(i.valor)?brl.format(i.valor):'sem preço')).join(' · ')||'Clique para lançar adicionais')}">${it.length?esc(txt)+`<span class="cnt">${it.length} ${it.length>1?'itens':'item'}${semP?` · ${semP} sem preço`:''}</span>`:'+ adicionar'}</div></td>`}
 if(ehIsento(r[c.key])) extra+=' isento';
 if(c.key==='totalMes'&&!ASSIST()&&!ehEsporadico(r)&&permutaNoMes(r)>0&&isNum(CALC.totalMes(r))){const pm=permutaNoMes(r),t=CALC.totalMes(r);return `<td class="${cls} temperm" data-k="${c.key}"><div class="c${extra}" title="No boleto: ${esc(brl.format(t))} · Permuta: ${esc(brl.format(pm))} · Total com permuta: ${esc(brl.format(t+pm))}">${esc(txt)}<span class="perm">+ ${esc(brl.format(pm))} permuta · total ${esc(brl.format(t+pm))}</span></div></td>`}
 return `<td class="${cls}${seta?' hasis':''}" data-k="${c.key}"><div class="c${extra}" title="${esc(miss?'Falta preencher':txt)}">${miss?'?':esc(txt)}</div>${seta}</td>`;
@@ -1132,7 +1134,7 @@ const sum=items.reduce((s,i)=>s+(contaNoValor(i)?i.valor:0),0);
 const L=[`Resumo da cobrança · ${mesLabel(refMes)}`,''];
 if(ehGrupo(r)){const cs=contasDe(r).map(c=>c.cliente).filter(Boolean);if(cs.length)L.push(`Contas: ${cs.join(', ')}`,'')}
 L.push(`Plano mensal: ${brl.format(plano)}`);
-if(items.length){L.push('','Adicionais do mês:');items.forEach(i=>{const st=sitDe(i);L.push(`• ${i.desc||'Item'}: ${st?SIT_TEXTO[st]:brl.format(isNum(i.valor)?i.valor:0)}`)});L.push(`Total de adicionais: ${brl.format(sum)}`)}
+if(items.length){L.push('','Adicionais do mês:');items.forEach(i=>{const st=sitDe(i);L.push(`• ${i.desc||'Item'}: ${st?sitTexto(i):brl.format(isNum(i.valor)?i.valor:0)}`)});L.push(`Total de adicionais: ${brl.format(sum)}`)}
 L.push('',`Total do mês: ${brl.format(plano+sum)}`);
 return L.join('\n');
 }
