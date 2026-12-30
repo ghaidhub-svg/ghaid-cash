@@ -810,7 +810,7 @@ if(c.key==='cliente'){
 const podeSel=!ASSIST()&&!grupo&&!conta&&!r.arquivado;
 const caixa=podeSel?`<input type="checkbox" class="selbox" data-sel${selecionados.has(r.id)?' checked':''} aria-label="Selecionar ${esc(txt||'cliente')} para agrupar" title="Selecionar para agrupar">`:'';
 const nC=grupo?contasDe(r).length:0;
-const actsGrupo=`<span class="acts"><button class="act" data-act="desagrupar" title="Desagrupar" aria-label="Desagrupar ${esc(txt)}">${ICON_DESAGRUPAR}</button></span>`;
+const actsGrupo=`<span class="acts"><button class="act" data-act="arch" title="${r.arquivado?'Desarquivar grupo e contas':'Arquivar grupo e contas'}" aria-label="${r.arquivado?'Desarquivar':'Arquivar'} ${esc(txt)} e suas contas">${r.arquivado?ICON_UNARCH:ICON_ARCH}</button><button class="act" data-act="desagrupar" title="Desagrupar" aria-label="Desagrupar ${esc(txt)}">${ICON_DESAGRUPAR}</button></span>`;
 return `<td class="sticky namecell${isEmpty(r.cliente)?' miss':''}" data-k="cliente"><div class="c" title="Abrir ficha completa">${caixa}<span class="nm">${txt?esc(txt):'sem nome'}</span>${grupo?`<span class="gbadge">${nC} conta${nC===1?'':'s'}</span>`:''}${m.length&&!r.arquivado?`<span class="badge" title="${esc(m.map(x=>x.label).join(', '))}">${m.length} faltando</span>`:''}${grupo?actsGrupo:`<span class="acts">${r.arquivado?`<button class="act" data-act="arch" title="Desarquivar" aria-label="Desarquivar ${esc(txt)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M12 17v-5M9.5 14.5 12 12l2.5 2.5"/></svg></button>`:`<button class="act" data-act="arch" title="Arquivar" aria-label="Arquivar ${esc(txt)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/></svg></button>`}<button class="act del" data-act="del" title="Excluir" aria-label="Excluir ${esc(txt)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></span>`}</div></td>`;
 }
 if(c.key==='valorMensal'&&!ASSIST()&&!grupo&&!conta&&(tipoChave(r.tipo)==='permuta'||!naoSeAplica(c,r))){const pm=permutaNoMes(r),pi=lerJSON(r.permutaInfo),na=naoSeAplica(c,r),ms=c.required&&isEmpty(valorDe(c,r));
@@ -849,11 +849,18 @@ return `<td class="money"><div class="c">${vals.length?brl.format(vals.reduce((a
 }).join('');
 }
 const ICON_ARCH='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/></svg>', ICON_UNARCH='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M12 17v-5M9.5 14.5 12 12l2.5 2.5"/></svg>', ICON_TRASH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
+async function arquivarGrupo(g){ // o grupo e as contas dele vão e voltam juntos
+const to=!g.arquivado, alvo=[g,...contasDe(g)].filter(x=>!!x.arquivado!==to), antes=alvo.map(x=>({id:x.id,antes:copia(x)}));
+alvo.forEach(x=>{x.arquivado=to}); render();
+try{await writeMany(alvo.map(x=>[x.id,{arquivado:to}]));oferecerDesfazer(to?`${g.cliente} arquivado com as contas`:`${g.cliente} voltou para a tabela com as contas`,antes)}catch(e){handleWriteErr(e)}
+}
 async function rowAction(btn,id){
 if(!canWrite){toast('Você só tem acesso de leitura.');return}
 const r=rows.find(x=>x.id===id); if(!r) return;
 if(btn.dataset.act==='desagrupar'){abrirDesagrupar(id);return}
 if(btn.dataset.act==='arch'){
+const g=ehGrupo(r)?r:grupoDe(r);
+if(g&&(g===r||g.arquivado)){await arquivarGrupo(g);return}
 const to=!r.arquivado, antes=copia(r);
 try{await writeDoc(id,{arquivado:to},'update');oferecerDesfazer(to?`${r.cliente} arquivado`:`${r.cliente} voltou para a tabela`,[{id,antes}])}catch(e){handleWriteErr(e)}
 return;
