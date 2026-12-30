@@ -15,10 +15,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">
 <style>
-:root{--black:#211E16;--cloud:#F1EFEE;--red:#E01900;--bg:#F1EFEE;--surface:#FFFFFF;--surface-2:#E8E5E3;--line:#D8D3CF;--fg:#211E16;--muted:#6B655B;--accent:#E01900;--accent-fg:#FFFFFF;--accent-soft:#FBE3DE;--warn:#E01900;--alert-text:#E01900;--warn-soft:#FCE7E2;--warn-line:#EFA08F;--bad:#E01900;--bad-soft:#FCE7E2;--good:#5E9F0B;--logo-day:block;--logo-night:none;--art:#E8E5E3;--f-display:"Montserrat", "Segoe UI", system-ui, sans-serif;--f-body:"Montserrat", "Segoe UI", system-ui, sans-serif;--f-mono:"Montserrat", "Segoe UI", system-ui, sans-serif;--r:6px}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#211E16;--surface:#2A261F;--surface-2:#332E26;--line:#463F35;--fg:#F1EFEE;--muted:#A9A299;--accent:#E01900;--accent-fg:#FFFFFF;--accent-soft:#45201A;--warn:#E01900;--alert-text:#F1EFEE;--warn-soft:#3D1A12;--warn-line:#A31400;--bad:#E01900;--bad-soft:#3D1A12;--good:#A3E635;--logo-day:none;--logo-night:block;--art:#2A261F;color-scheme:dark}
+:root{--black:#211E16;--cloud:#F1EFEE;--red:#E01900;--bg:#F1EFEE;--surface:#FFFFFF;--surface-2:#E8E5E3;--line:#D8D3CF;--fg:#211E16;--muted:#6B655B;--accent:#E01900;--accent-fg:#FFFFFF;--accent-soft:#FBE3DE;--warn:#E01900;--alert-text:#E01900;--warn-soft:#FCE7E2;--warn-line:#EFA08F;--bad:#E01900;--bad-soft:#FCE7E2;--good:#5E9F0B;--cort:#B85600;--logo-day:block;--logo-night:none;--art:#E8E5E3;--f-display:"Montserrat", "Segoe UI", system-ui, sans-serif;--f-body:"Montserrat", "Segoe UI", system-ui, sans-serif;--f-mono:"Montserrat", "Segoe UI", system-ui, sans-serif;--r:6px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#211E16;--surface:#2A261F;--surface-2:#332E26;--line:#463F35;--fg:#F1EFEE;--muted:#A9A299;--accent:#E01900;--accent-fg:#FFFFFF;--accent-soft:#45201A;--warn:#E01900;--alert-text:#F1EFEE;--warn-soft:#3D1A12;--warn-line:#A31400;--bad:#E01900;--bad-soft:#3D1A12;--good:#A3E635;--cort:#FF9F2E;--logo-day:none;--logo-night:block;--art:#2A261F;color-scheme:dark}
 }
-:root[data-theme="dark"]{--bg:#211E16;--surface:#2A261F;--surface-2:#332E26;--line:#463F35;--fg:#F1EFEE;--muted:#A9A299;--accent:#E01900;--accent-fg:#FFFFFF;--accent-soft:#45201A;--warn:#E01900;--alert-text:#F1EFEE;--warn-soft:#3D1A12;--warn-line:#A31400;--bad:#E01900;--bad-soft:#3D1A12;--good:#A3E635;--logo-day:none;--logo-night:block;--art:#2A261F;color-scheme:dark}
+:root[data-theme="dark"]{--bg:#211E16;--surface:#2A261F;--surface-2:#332E26;--line:#463F35;--fg:#F1EFEE;--muted:#A9A299;--accent:#E01900;--accent-fg:#FFFFFF;--accent-soft:#45201A;--warn:#E01900;--alert-text:#F1EFEE;--warn-soft:#3D1A12;--warn-line:#A31400;--bad:#E01900;--bad-soft:#3D1A12;--good:#A3E635;--cort:#FF9F2E;--logo-day:none;--logo-night:block;--art:#2A261F;color-scheme:dark}
 [hidden]{display:none!important}
 .logo-day{display:var(--logo-day)}
 .logo-night{display:var(--logo-night)}
@@ -326,6 +326,9 @@ button.kpi[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 
 td.items .c{cursor:pointer;color:var(--fg);font-weight:600}
 td.items .c.empty{color:var(--muted);font-weight:500;font-size:12px}
 td.items .c.visto{color:var(--good)}
+td.items .c.visto.socort,td.items .c .cort{color:var(--cort)}
+td.items .c .cort{display:block;font-size:11px;font-weight:600;line-height:1.3}
+.itrow:has(option[value="cortesia"]:checked) input.v,.itrow:has(option[value="cortesia"]:checked) select.sit{color:var(--cort);font-weight:600}
 td.items .c.sempreco,td.items .c.sempreco .cnt{color:var(--alert-text)}
 td.nfcell .nfwrap{display:flex;align-items:center;justify-content:space-between;gap:8px}
 td.nfcell .nfval.okv{color:var(--good);font-weight:700;display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}
@@ -838,7 +841,8 @@ if(c.type==='calc'){const v=CALC[c.key](r);if(c.key==='diferenca'&&v!=null&&Math
 if(c.items&&ASSIST()){const it=itemsOf(r);return `<td class="${cls} items" data-k="${c.key}"><div class="c${it.length?'':' empty'}" title="${esc(it.map(i=>i.desc).join(' · ')||'Clique para lançar adicionais')}">${it.length?`${it.length} ${it.length>1?'itens':'item'}`:'+ adicionar'}</div></td>`}
 if(c.items){const it=itemsOf(r);
 const semP=it.filter(i=>!sitDe(i)&&!isNum(i.valor)).length, visto=it.length>0&&!semP;
-return `<td class="${cls} items" data-k="${c.key}"><div class="c${it.length?'':' empty'}${visto?' visto':''}${semP?' sempreco':''}" title="${esc(it.map(i=>i.desc+': '+(sitDe(i)?sitTexto(i):isNum(i.valor)?brl.format(i.valor):'sem preço')).join(' · ')||'Clique para lançar adicionais')}">${it.length?esc(txt)+`<span class="cnt">${it.length} ${it.length>1?'itens':'item'}${semP?` · ${semP} sem preço`:''}</span>`:'+ adicionar'}</div></td>`}
+const cts=it.filter(i=>sitDe(i)==='cortesia'), vCt=cts.reduce((t,i)=>t+(isNum(i.valor)?i.valor:0),0), soCt=cts.length>0&&cts.length===it.length; // laranja: não entra em caixa
+return `<td class="${cls} items" data-k="${c.key}"><div class="c${it.length?'':' empty'}${visto?' visto':''}${soCt?' socort':''}${semP?' sempreco':''}" title="${esc(it.map(i=>i.desc+': '+(sitDe(i)?sitTexto(i):isNum(i.valor)?brl.format(i.valor):'sem preço')).join(' · ')||'Clique para lançar adicionais')}">${soCt?`${vCt>0?esc(brl.format(vCt)):'Cortesia'}<span class="cnt">${vCt>0?'cortesia':`${it.length} ${it.length>1?'itens':'item'}`}</span>`:it.length?esc(txt)+`<span class="cnt">${it.length} ${it.length>1?'itens':'item'}${semP?` · ${semP} sem preço`:''}</span>${cts.length?`<span class="cort">${vCt>0?`+ ${esc(brl.format(vCt))} cortesia`:'+ cortesia'}</span>`:''}`:'+ adicionar'}</div></td>`}
 if(ehIsento(r[c.key])) extra+=' isento';
 if(c.key==='totalMes'&&!ASSIST()&&!ehEsporadico(r)&&permutaNoMes(r)>0&&isNum(CALC.totalMes(r))){const pm=permutaNoMes(r),t=CALC.totalMes(r);return `<td class="${cls} temperm" data-k="${c.key}"><div class="c${extra}" title="No boleto: ${esc(brl.format(t))} · Permuta: ${esc(brl.format(pm))} · Total com permuta: ${esc(brl.format(t+pm))}">${esc(txt)}<span class="perm">+ ${esc(brl.format(pm))} permuta · total ${esc(brl.format(t+pm))}</span></div></td>`}
 return `<td class="${cls}${seta?' hasis':''}" data-k="${c.key}"><div class="c${extra}" title="${esc(miss?'Falta preencher':txt)}">${miss?'?':esc(txt)}</div>${seta}</td>`;
