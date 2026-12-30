@@ -215,6 +215,11 @@ tr.conta td.namecell .c{padding-left:30px;font-weight:500}
 .bolitens div{display:flex;justify-content:space-between;gap:10px}
 .bolitt{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 .bolok{font-weight:700}
+.bolok input[type="checkbox"]{appearance:none;-webkit-appearance:none;width:22px;height:22px;margin:0 8px 0 0;flex:none;display:inline-grid;place-content:center;vertical-align:middle;border:2px solid var(--muted);border-radius:6px;background:var(--surface);cursor:pointer}
+.bolok input[type="checkbox"]::before{content:"";width:14px;height:14px;background:var(--surface);clip-path:polygon(14% 47%,0 62%,39% 100%,100% 22%,85% 8%,38% 69%);transform:scale(0)}
+.bolok input[type="checkbox"]:checked{background:var(--good);border-color:var(--good)}
+.bolok input[type="checkbox"]:checked::before{transform:scale(1)}
+.bolok input[type="checkbox"]:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .bollote{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .bolchip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:1px 4px 1px 8px;margin:2px 0;color:var(--fg)}
 .bolchip button{border:0;background:transparent;color:var(--muted);cursor:pointer;font:inherit;padding:0 4px}
